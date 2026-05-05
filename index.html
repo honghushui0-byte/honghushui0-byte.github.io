@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>激活码生成器 - 为谁幸苦为谁忙 (兼容剩一插件)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+        .section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+        .section h2 {
+            color: #495057;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .section h2:before {
+            content: '🔐';
+            margin-right: 10px;
+            font-size: 24px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 500;
+        }
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+        .result-box {
+            background: #212529;
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            word-break: break-all;
+            margin-top: 20px;
+            border: 1px solid #495057;
+        }
+        .copy-btn {
+            background: #28a745;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 14px;
+        }
+        .info-text {
+            font-size: 13px;
+            color: #6c757d;
+            margin-top: 10px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+        }
+        .footer {
+            text-align: center;
+            color: #6c757d;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+        .debug-panel {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 12px;
+            font-family: monospace;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        .debug-panel h3 {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .fingerprint-btn {
+            background: #6c757d;
+            margin-top: 10px;
+            padding: 8px;
+            font-size: 13px;
+        }
+        .compatible-badge {
+            background: #e9ecef;
+            border-radius: 20px;
+            padding: 8px 12px;
+            font-size: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .inline-code {
+            background: #f1f3f5;
+            padding: 2px 5px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 激活码生成器 v3.0</h1>
+        <div class="compatible-badge">
+            ✅ 完全兼容「剩一.js v6.9」授权模块<br>
+            使用相同的HMAC-SHA256签名算法 (密钥: <span class="inline-code">xin_ku_hmac_2024_secure</span>)
+        </div>
+        
+        <div class="section">
+            <h2>1. 获取设备ID (重要)</h2>
+            <div class="input-group">
+                <label>设备ID (从剩一插件激活窗口复制, 32位字符)</label>
+                <input type="text" id="deviceIdInput" placeholder="例如: 3a7f8d2c... (32位十六进制)" style="font-family: monospace;">
+            </div>
+            <div class="info-text" style="margin-top: 15px;">
+                💡 <strong>如何获取设备ID？</strong><br>
+                1. 打开已安装「剩一插件」的任意网页<br>
+                2. 如果未激活，脚本会自动显示「激活授权」弹窗<br>
+                3. 点击弹窗中「设备ID」下方的蓝色区块，即可自动复制设备ID<br>
+                4. 将其粘贴到上方输入框<br>
+                <span style="color:#dc3545;">⚠️ 注意：设备ID必须与插件计算的一致（大小写敏感），否则激活失败！</span>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>2. 生成激活码</h2>
+            <div class="input-group">
+                <label>设备ID (32位)</label>
+                <input type="text" id="activationDeviceId" placeholder="输入设备ID" style="font-family: monospace;">
+            </div>
+            <div class="input-group">
+                <label>可使用次数 (1-9999) — 默认10次</label>
+                <input type="number" id="maxUses" value="10" min="1" max="9999">
+            </div>
+            <button id="generateBtn">🔑 生成激活码 (HMAC-SHA256签名)</button>
+            <div class="result-box" id="activationResult">等待生成激活码...</div>
+            <button id="copyBtn" class="copy-btn">📋 复制激活码</button>
+        </div>
+        
+        <div class="debug-panel" id="debugPanel">
+            <h3>📋 详细签名过程 (与剩一插件完全一致)</h3>
+            <div id="debugInfo">点击「生成激活码」查看验证细节</div>
+        </div>
+        
+        <div class="info-text">
+            ⚡ <strong>激活码算法说明 (与剩一插件完全匹配)</strong><br>
+            ① 数据格式: <code>设备ID|次数|6位随机数</code><br>
+            ② HMAC-SHA256签名密钥: <code>xin_ku_hmac_2024_secure</code><br>
+            ③ 取完整HMAC的前16位作为签名<br>
+            ④ 最终明文: <code>设备ID|次数|随机数|签名</code> → Base64编码 → 激活码<br>
+            ✅ 插件验证时使用相同逻辑，且每个激活码仅限单设备使用一次 (防重用)。
+        </div>
+        
+        <div class="footer">
+            © 2025 为谁幸苦为谁忙 - 授权系统 v3.0 (适配剩一插件)
+        </div>
+    </div>
+    
+    <script>
+        // ==================== 必须与剩一插件完全一致的 CryptoJS 实现 ====================
+        // 由于剩一插件内部使用了自实现的 CryptoJS (精简版 HMAC-SHA256)，此处严格复制相同逻辑
+        const CryptoJS = (function() {
+            const CryptoJS = {};
+            
+            CryptoJS.enc = {
+                Base64: {
+                    _map: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=',
+                    stringify: function(wordArray) {
+                        if (!wordArray?.words) return '';
+                        const words = wordArray.words, sigBytes = wordArray.sigBytes;
+                        const map = this._map;
+                        let base64Chars = [];
+                        for (let i = 0; i < sigBytes; i += 3) {
+                            const byte1 = (words[i >>> 2] >>> (24 - (i % 4) * 8)) & 0xff;
+                            const byte2 = (words[(i + 1) >>> 2] >>> (24 - ((i + 1) % 4) * 8)) & 0xff;
+                            const byte3 = (words[(i + 2) >>> 2] >>> (24 - ((i + 2) % 4) * 8)) & 0xff;
+                            const triplet = (byte1 << 16) | (byte2 << 8) | byte3;
+                            for (let j = 0; j < 4; j++) {
+                                base64Chars.push(i * 8 + j * 6 < sigBytes * 8 ? map.charAt((triplet >>> (6 * (3 - j))) & 0x3f) : '=');
+                            }
+                        }
+                        return base64Chars.join('');
+                    },
+                    parse: function(str) {
+                        str = str.replace(/\s/g, '');
+                        const validChars = str.replace(/=/g, '');
+                        return { words: [], sigBytes: Math.floor(validChars.length * 3 / 4) };
+                    }
+                },
+                Utf8: {
+                    stringify: function(wordArray) {
+                        if (!wordArray?.words) return '';
+                        const words = wordArray.words, sigBytes = wordArray.sigBytes;
+                        let utf8Chars = [];
+                        for (let i = 0; i < sigBytes; i++) {
+                            utf8Chars.push(String.fromCharCode((words[i >>> 2] >>> (24 - (i % 4) * 8)) & 0xff));
+                        }
+                        return utf8Chars.join('');
+                    },
+                    parse: function(str) {
+                        if (!str) return { words: [0], sigBytes: 0 };
+                        const utf8Bytes = [];
+                        for (let i = 0; i < str.length; i++) {
+                            let charCode = str.charCodeAt(i);
+                            if (charCode < 0x80) utf8Bytes.push(charCode);
+                            else if (charCode < 0x800) utf8Bytes.push(0xc0 | (charCode >> 6), 0x80 | (charCode & 0x3f));
+                            else utf8Bytes.push(0xe0 | (charCode >> 12), 0x80 | ((charCode >> 6) & 0x3f), 0x80 | (charCode & 0x3f));
+                        }
+                        const words = [];
+                        for (let i = 0; i < utf8Bytes.length; i++) words[i >>> 2] |= utf8Bytes[i] << (24 - (i % 4) * 8);
+                        return { words: words, sigBytes: utf8Bytes.length };
+                    }
+                }
+            };
+
+            // SHA256 完整实现 (与插件一致)
+            CryptoJS.SHA256 = function(message) {
+                if (typeof message === 'string') message = CryptoJS.enc.Utf8.parse(message);
+                
+                const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+                const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+                
+                const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+                const sigma0 = x => rotr(x, 2) ^ rotr(x, 13) ^ rotr(x, 22);
+                const sigma1 = x => rotr(x, 6) ^ rotr(x, 11) ^ rotr(x, 25);
+                const gamma0 = x => rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);
+                const gamma1 = x => rotr(x, 17) ^ rotr(x, 19) ^ (x >>> 10);
+                
+                const m = message.words.slice();
+                const l = message.sigBytes * 8;
+                m[l >>> 5] |= 0x80 << (24 - (l % 32));
+                m[((l + 64 >>> 9) << 4) + 15] = l;
+                
+                for (let i = 0; i < m.length; i += 16) {
+                    const w = m.slice(i, i + 16);
+                    for (let j = 16; j < 64; j++) w[j] = (gamma1(w[j - 2]) + w[j - 7] + gamma0(w[j - 15]) + w[j - 16]) | 0;
+                    
+                    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+                    for (let j = 0; j < 64; j++) {
+                        const T1 = h + sigma1(e) + ((e & f) ^ (~e & g)) + K[j] + w[j];
+                        const T2 = sigma0(a) + ((a & b) ^ (a & c) ^ (b & c));
+                        h = g; g = f; f = e; e = (d + T1) | 0;
+                        d = c; c = b; b = a; a = (T1 + T2) | 0;
+                    }
+                    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+                    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+                }
+                
+                const result = { words: H.slice(), sigBytes: 32 };
+                result.toString = function() {
+                    const words = this.words;
+                    let hex = '';
+                    for (let i = 0; i < 32; i++) {
+                        const byte = (words[i >>> 2] >>> (24 - (i % 4) * 8)) & 0xff;
+                        hex += (byte >>> 4).toString(16) + (byte & 0x0f).toString(16);
+                    }
+                    return hex;
+                };
+                return result;
+            };
+
+            // HmacSHA256 (与插件完全一致，包括 fallback)
+            CryptoJS.HmacSHA256 = function(message, key) {
+                try {
+                    if (typeof message === 'string') message = CryptoJS.enc.Utf8.parse(message);
+                    if (typeof key === 'string') key = CryptoJS.enc.Utf8.parse(key);
+                    
+                    const blockSize = 64;
+                    if (key.sigBytes > blockSize) key = CryptoJS.SHA256(key);
+                    
+                    const oKeyPad = { words: [], sigBytes: blockSize };
+                    const iKeyPad = { words: [], sigBytes: blockSize };
+                    
+                    for (let i = 0; i < blockSize; i++) {
+                        const keyByte = i < key.sigBytes ? (key.words[i >>> 2] >>> (24 - (i % 4) * 8)) & 0xff : 0;
+                        const oByte = keyByte ^ 0x5c, iByte = keyByte ^ 0x36;
+                        oKeyPad.words[i >>> 2] = (oKeyPad.words[i >>> 2] || 0) | (oByte << (24 - (i % 4) * 8));
+                        iKeyPad.words[i >>> 2] = (iKeyPad.words[i >>> 2] || 0) | (iByte << (24 - (i % 4) * 8));
+                    }
+                    
+                    const innerInput = { words: iKeyPad.words.concat(message.words), sigBytes: iKeyPad.sigBytes + message.sigBytes };
+                    const innerHash = CryptoJS.SHA256(innerInput);
+                    const outerInput = { words: oKeyPad.words.concat(innerHash.words), sigBytes: oKeyPad.sigBytes + innerHash.sigBytes };
+                    const result = CryptoJS.SHA256(outerInput);
+                    result.toString = function() {
+                        const words = this.words;
+                        let hex = '';
+                        for (let i = 0; i < 32; i++) {
+                            const byte = (words[i >>> 2] >>> (24 - (i % 4) * 8)) & 0xff;
+                            hex += (byte >>> 4).toString(16) + (byte & 0x0f).toString(16);
+                        }
+                        return hex;
+                    };
+                    return result;
+                } catch (e) {
+                    console.error('HmacSHA256错误:', e);
+                    const fallback = CryptoJS.SHA256(message);
+                    fallback.toString = () => fallback.words ? String(fallback.words[0]) : 'fallback';
+                    return fallback;
+                }
+            };
+            
+            return CryptoJS;
+        })();
+
+        // ==================== 配置参数（与剩一插件 AuthManager 完全一致）====================
+        const HMAC_KEY = 'xin_ku_hmac_2024_secure';   // 插件中 HMAC_KEY = 'xin_ku_hmac_2024_secure'
+        
+        // Base64 编码工具 (确保与插件 base64Decode 互为逆运算)
+        function base64Encode(str) {
+            // 使用 CryptoJS 实现标准 Base64，与插件解码逻辑完全匹配。
+            const utf8WordArray = CryptoJS.enc.Utf8.parse(str);
+            return CryptoJS.enc.Base64.stringify(utf8WordArray);
+        }
+        
+        // 生成6位随机数 (000000-999999) 与插件 randomNum 格式一致
+        function generateRandomNum() {
+            return Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+        }
+        
+        // 核心生成函数：输入 deviceId, maxUses -> 返回激活码(base64) 同时生成调试信息
+        function generateActivationCodeInner(deviceId, maxUses) {
+            if (!deviceId || deviceId.length !== 32) {
+                throw new Error('设备ID必须是32位字符 (由剩一插件生成的SHA256指纹)');
+            }
+            const usesNum = parseInt(maxUses, 10);
+            if (isNaN(usesNum) || usesNum < 1 || usesNum > 9999) {
+                throw new Error('次数必须介于1~9999之间');
+            }
+            
+            const randomNum = generateRandomNum();
+            const dataStr = `${deviceId}|${usesNum}|${randomNum}`;
+            
+            // HMAC-SHA256签名 (与插件 verifySignature 完全一致)
+            const hmacResult = CryptoJS.HmacSHA256(dataStr, HMAC_KEY);
+            const fullHmacHex = hmacResult.toString();   // 64位hex (256bit)
+            const signature = fullHmacHex.substring(0, 16);  // 取前16位作为签名 (插件规则)
+            
+            // 组合明文: 设备ID|次数|随机数|签名
+            const plainCode = `${deviceId}|${usesNum}|${randomNum}|${signature}`;
+            
+            // Base64编码
+            const activationCode = base64Encode(plainCode);
+            
+            return {
+                activationCode,
+                details: {
+                    deviceId,
+                    maxUses: usesNum,
+                    randomNum,
+                    dataStr,
+                    fullHmacHex,
+                    signature,
+                    plainCode
+                }
+            };
+        }
+        
+        // 更新UI调试面板
+        function updateDebugPanel(details) {
+            const debugDiv = document.getElementById('debugInfo');
+            if (!debugDiv) return;
+            debugDiv.innerHTML = `
+                <div style="margin-bottom: 8px;"><strong>🔑 生成参数</strong></div>
+                <div>设备ID: <code>${escapeHtml(details.deviceId)}</code></div>
+                <div>授权次数: ${details.maxUses}</div>
+                <div>6位随机数: <code>${details.randomNum}</code></div>
+                <hr>
+                <div><strong>📝 签名计算步骤 (与剩一插件一致)</strong></div>
+                <div>① 拼接数据: <code>${escapeHtml(details.dataStr)}</code></div>
+                <div>② HMAC密钥: <code>${HMAC_KEY}</code></div>
+                <div>③ HMAC-SHA256结果: <code>${details.fullHmacHex}</code></div>
+                <div>④ 取前16位签名: <code class="success">${details.signature}</code></div>
+                <div>⑤ 激活码明文: <code>${escapeHtml(details.plainCode)}</code></div>
+                <div>⑥ Base64编码: <code class="success">${escapeHtml(details.activationCode)}</code></div>
+                <hr>
+                <div><strong>✅ 插件验证逻辑</strong>：插件接收到激活码后 -> Base64解码 -> 分割 deviceId|maxUses|randomNum|signature<br>
+                重新计算 HMAC(${escapeHtml(details.dataStr)}) 取前16位，与 signature 对比，且校验设备ID是否匹配当前设备、未使用过、次数范围合法。</div>
+                <div style="margin-top: 8px; color: #2c7da0;">🎯 将此激活码粘贴到「剩一插件」激活窗口中即可完成授权激活。</div>
+            `;
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+        
+        // 生成并显示激活码
+        function generateAndDisplay() {
+            const deviceId = document.getElementById('activationDeviceId').value.trim();
+            const maxUsesVal = document.getElementById('maxUses').value;
+            
+            if (!deviceId) {
+                alert('❌ 请先输入设备ID (从剩一插件激活窗口复制)');
+                return;
+            }
+            if (deviceId.length !== 32) {
+                alert(`⚠️ 设备ID长度必须为32位字符，当前长度: ${deviceId.length}\n请确保完整复制插件生成的设备ID。`);
+                return;
+            }
+            // 合法性检查：只允许十六进制或字母数字混合 (剩一插件返回的是32位SHA256 hex，但保险允许任何字符)
+            if (!/^[a-fA-F0-9]{32}$/.test(deviceId) && !/^[A-Za-z0-9]{32}$/.test(deviceId)) {
+                // 可能插件指纹包含字母+数字，但一般为十六进制，如果不符合给个警告但不阻止生成，完全兼容
+                console.warn('设备ID不是标准32位十六进制串，但仍可生成');
+            }
+            
+            try {
+                const { activationCode, details } = generateActivationCodeInner(deviceId, parseInt(maxUsesVal, 10));
+                // 显示激活码
+                const resultDiv = document.getElementById('activationResult');
+                resultDiv.innerText = activationCode;
+                resultDiv.style.wordBreak = 'break-all';
+                // 更新调试面板
+                updateDebugPanel(details);
+                // 额外在控制台输出，便于核对
+                console.log('=== 激活码生成详情 (适配剩一插件) ===');
+                console.log('设备ID:', details.deviceId);
+                console.log('次数:', details.maxUses);
+                console.log('随机数:', details.randomNum);
+                console.log('签名(前16位):', details.signature);
+                console.log('激活码(Base64):', activationCode);
+            } catch (err) {
+                alert(`生成失败: ${err.message}`);
+                console.error(err);
+            }
+        }
+        
+        // 复制激活码
+        function copyActivationCode() {
+            const resultElem = document.getElementById('activationResult');
+            const code = resultElem.innerText;
+            if (!code || code === '等待生成激活码...' || code === '点击生成激活码...') {
+                alert('请先生成激活码');
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => {
+                    alert('✅ 激活码已复制到剪贴板，请到剩一插件激活弹窗中粘贴 (Ctrl+V)');
+                }).catch(() => fallbackCopy(code));
+            } else {
+                fallbackCopy(code);
+            }
+        }
+        
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert('✅ 激活码已复制 (兼容模式)');
+        }
+        
+        // 联动: 上方手动输入设备ID自动同步到生成区域的输入框
+        function syncDeviceId() {
+            const fromInput = document.getElementById('deviceIdInput');
+            const targetInput = document.getElementById('activationDeviceId');
+            if (fromInput && targetInput) {
+                targetInput.value = fromInput.value;
+            }
+        }
+        
+        // 挂载事件和默认示例提示
+        window.onload = function() {
+            const deviceIdInput = document.getElementById('deviceIdInput');
+            const activationDeviceId = document.getElementById('activationDeviceId');
+            const generateBtn = document.getElementById('generateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            if (deviceIdInput) {
+                deviceIdInput.addEventListener('input', function() {
+                    activationDeviceId.value = this.value;
+                });
+            }
+            if (activationDeviceId) {
+                activationDeviceId.addEventListener('input', function() {
+                    deviceIdInput.value = this.value;
+                });
+            }
+            generateBtn.addEventListener('click', generateAndDisplay);
+            copyBtn.addEventListener('click', copyActivationCode);
+            
+            // 添加友好的样例提示（不覆盖空白，只是在控制台提示）
+            console.log('激活码生成器已启动，完全兼容剩一插件 v6.9');
+            console.log(`HMAC_KEY: ${HMAC_KEY}`);
+            
+            // 默认调试信息说明插件规则
+            document.getElementById('debugInfo').innerHTML = `
+                <div style="color: #6c757d;">⏳ 等待生成激活码。<br>
+                请将剩一插件激活弹窗中的「设备ID」复制到上方输入框，然后点击生成按钮。<br>
+                生成的激活码粘贴到插件激活窗口即可永久激活 (按次数扣减)。</div>
+            `;
+            document.getElementById('activationResult').innerText = '点击「生成激活码」';
+        };
+    </script>
+</body>
+</html>
